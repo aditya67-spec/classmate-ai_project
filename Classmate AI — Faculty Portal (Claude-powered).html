@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Classmate AI — Faculty Teaching Assistant &amp; LMS</title>
+  <meta name="claude:search" content="Classmate AI is a faculty dashboard for computer science teachers. It has an AI co-pilot chat, a 3-tier lesson blueprint generator, quiz and rubric builder, and class insight analytics. The AI features are powered by Claude. Dark glassmorphism look with three themes." />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-outer: radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.35) 0%, transparent 45%),
+                  radial-gradient(circle at 85% 16%, rgba(124, 58, 237, 0.30) 0%, transparent 42%),
+                  radial-gradient(circle at 75% 86%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+                  radial-gradient(circle at 20% 82%, rgba(14, 165, 233, 0.20) 0%, transparent 45%),
+                  linear-gradient(135deg, #040814 0%, #0b1224 52%, #091522 100%);
+      --bg-app: rgba(11, 18, 36, 0.66);
+      --sidebar-bg: rgba(9, 14, 28, 0.78);
+      --topbar-bg: rgba(12, 19, 38, 0.70);
+      --surface: rgba(20, 30, 54, 0.72);
+      --surface-solid: #131d35;
+      --surface-soft: rgba(13, 21, 39, 0.78);
+      --surface-hover: rgba(34, 49, 84, 0.85);
+      --nav-hover: rgba(59, 130, 246, 0.16);
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.17);
+      --blue: #2563eb;
+      --blue-bright: #60a5fa;
+      --blue-soft: rgba(37, 99, 235, 0.22);
+      --cyan-soft: rgba(6, 182, 212, 0.18);
+      --teal: #34d399;
+      --teal-soft: rgba(16, 185, 129, 0.18);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.18);
+      --purple: #c084fc;
+      --purple-soft: rgba(139, 92, 246, 0.22);
+      --dot-color: rgba(148, 163, 184, 0.11);
+      --copilot-bg:
+        radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.25), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(16, 185, 129, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(124, 58, 237, 0.22), transparent 50%),
+        rgba(13, 21, 40, 0.76);
+      --shadow-sm: 0 8px 26px rgba(0, 0, 0, 0.30);
+      --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.45);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    body.theme-nebula {
+      --bg-outer: radial-gradient(circle at 14% 18%, rgba(168, 85, 247, 0.34) 0%, transparent 44%),
+                  radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.26) 0%, transparent 42%),
+                  radial-gradient(circle at 75% 84%, rgba(59, 130, 246, 0.24) 0%, transparent 44%),
+                  linear-gradient(135deg, #090514 0%, #140c29 55%, #0f172a 100%);
+      --blue-bright: #a78bfa;
+      --nav-hover: rgba(168, 85, 247, 0.18);
+      --copilot-bg:
+        radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.26), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(236, 72, 153, 0.20), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(59, 130, 246, 0.20), transparent 50%),
+        rgba(17, 12, 34, 0.78);
+    }
+
+    body.theme-ocean {
+      --bg-outer: radial-gradient(circle at 14% 16%, rgba(6, 182, 212, 0.30) 0%, transparent 44%),
+                  radial-gradient(circle at 84% 22%, rgba(16, 185, 129, 0.24) 0%, transparent 42%),
+                  radial-gradient(circle at 76% 84%, rgba(37, 99, 235, 0.28) 0%, transparent 45%),
+                  linear-gradient(135deg, #020b12 0%, #061826 55%, #071e26 100%);
+      --blue-bright: #38bdf8;
+      --nav-hover: rgba(6, 182, 212, 0.18);
+      --copilot-bg:
+        radial-gradient(circle at 20% 20%, rgba(6, 182, 212, 0.24), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(16, 185, 129, 0.20), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(37, 99, 235, 0.22), transparent 50%),
+        rgba(8, 22, 36, 0.78);
+    }
+
+    :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .md p { margin: 0 0 8px; } .md ul, .md ol { margin: 4px 0 8px 20px; } .md h3, .md h4 { margin: 10px 0 4px; font-size: 0.95rem; }
+    .md code { background: rgba(148,163,184,.2); padding: 1px 5px; border-radius: 6px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; }
+    .md pre { background: rgba(2,6,23,.6); border: 1px solid var(--border); padding: 10px 12px; border-radius: 12px; overflow-x: auto; margin: 6px 0 10px; }
+    .md pre code { background: none; padding: 0; }
+    .caret::after { content: "▍"; animation: blink 1s steps(2) infinite; color: var(--blue-bright); }
+    @keyframes blink { 50% { opacity: 0; } }
+    .msg-actions { margin-top: 8px; display: flex; gap: 6px; }
+    .msg-actions button { background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 3px 10px; font-size: .72rem; cursor: pointer; }
+    .msg-actions button:hover { color: var(--text); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.4);
+    }
+
+    body {
+      background: var(--bg-outer);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    select option {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+
+    /* Ambient floating glow orbs */
+    .ambient-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.34;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 400px;
+      height: 400px;
+      background: #2563eb;
+      top: -100px;
+      left: -70px;
+    }
+
+    .orb-2 {
+      width: 360px;
+      height: 360px;
+      background: #7c3aed;
+      top: 22%;
+      right: -80px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 340px;
+      height: 340px;
+      background: #10b981;
+      bottom: -90px;
+      left: 35%;
+      animation-delay: -10s;
+    }
+
+    body.theme-nebula .orb-1 { background: #9333ea; }
+    body.theme-nebula .orb-2 { background: #ec4899; }
+    body.theme-nebula .orb-3 { background: #3b82f6; }
+
+    body.theme-ocean .orb-1 { background: #06b6d4; }
+    body.theme-ocean .orb-2 { background: #10b981; }
+    body.theme-ocean .orb-3 { background: #2563eb; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 28px) scale(1.1); }
+    }
+
+    .app-frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 36px);
+      background: var(--bg-app);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 28px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 14px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-text span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--blue-bright);
+      display: block;
+    }
+
+    .nav-section-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 10px 12px 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-bottom: 4px;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--nav-hover);
+      color: var(--blue-bright);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      color: var(--blue-bright);
+      font-weight: 700;
+    }
+
+    .nav-badge.connected {
+      background: rgba(16, 185, 129, 0.20);
+      color: var(--teal);
+    }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .sidebar-promo {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-promo h4 {
+      font-size: 0.84rem;
+      margin: 8px 0 4px;
+    }
+
+    .sidebar-promo p {
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .faculty-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    .topbar {
+      padding: 16px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--topbar-bg);
+      backdrop-filter: blur(14px);
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 360px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 16px 9px 38px;
+      font-size: 0.85rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-box input:focus {
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .class-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--blue-bright);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.92rem;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f43f5e;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.16s ease;
+    }
+
+    .btn:hover { background: var(--surface-hover); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-dark {
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-dark:hover { background: rgba(15, 23, 42, 1); }
+
+    .view-container {
+      padding: 22px 26px 28px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .hero-banner {
+      background: linear-gradient(125deg, #1d4ed8 0%, #4338ca 52%, #0891b2 100%);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      color: #fff;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 42px rgba(29, 78, 216, 0.32);
+      margin-bottom: 22px;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, transparent 70%);
+      right: 110px;
+      top: -70px;
+      pointer-events: none;
+    }
+
+    .hero-banner h2 {
+      font-size: 1.55rem;
+      line-height: 1.2;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .hero-banner p {
+      font-size: 0.86rem;
+      opacity: 0.92;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .hero-mini-chat {
+      background: rgba(10, 17, 34, 0.82);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 13px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      font-size: 0.76rem;
+    }
+
+    .mini-chat-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #60a5fa;
+      margin-bottom: 8px;
+    }
+
+    .mini-bubble {
+      background: rgba(37, 99, 235, 0.24);
+      color: #e0f2fe;
+      padding: 8px 10px;
+      border-radius: 10px;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .mini-bubble.reply {
+      background: rgba(30, 41, 59, 0.88);
+      color: #cbd5e1;
+      margin-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .course-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .course-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(96, 165, 250, 0.45);
+      box-shadow: var(--shadow-md);
+    }
+
+    .course-thumb {
+      height: 102px;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumb-ai { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    .thumb-java { background: linear-gradient(135deg, #7c3aed, #3b82f6); }
+    .thumb-dsa { background: linear-gradient(135deg, #0d9488, #2563eb); }
+
+    .course-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(6px);
+      padding: 3px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .course-card h4 {
+      font-size: 0.88rem;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .course-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+    }
+
+    .progress-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .dash-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .white-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .deadline-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .deadline-item:hover { background: var(--surface-hover); }
+
+    .ring-badge {
+      width: 40px;
+      height: 40px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--blue-bright);
+    }
+
+    .activity-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 120px;
+      padding-top: 18px;
+      gap: 8px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-stick {
+      width: 24px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.28);
+      transition: 0.25s;
+      position: relative;
+    }
+
+    .bar-stick.peak {
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.42);
+    }
+
+    .bar-day {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .schedule-panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .greeting-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .calendar-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .cal-day {
+      padding: 7px 2px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      color: var(--text-soft);
+    }
+
+    .cal-day strong {
+      display: block;
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .cal-day.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
+    }
+
+    .lecture-slot {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .slot-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--blue-bright);
+      background: var(--blue-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 5px;
+    }
+
+    .copilot-canvas {
+      min-height: 600px;
+      border-radius: 24px;
+      background: var(--copilot-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .copilot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .copilot-hero {
+      text-align: center;
+      max-width: 820px;
+      margin: 10px auto 0;
+    }
+
+    .copilot-hero h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-top: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .copilot-hero p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .copilot-action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 860px;
+      width: 100%;
+      margin: 18px auto 0;
+    }
+
+    .copilot-card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .copilot-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue-bright);
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.22);
+    }
+
+    .ring-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      color: var(--blue-bright);
+    }
+
+    .copilot-card span {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .copilot-thread {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px 4px;
+    }
+
+    .copilot-thread.has-msgs { display: flex; }
+
+    .chat-msg {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .chat-msg.ai {
+      align-self: flex-start;
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-msg.teacher {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+    }
+
+    .copilot-composer {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .copilot-composer textarea {
+      width: 100%;
+      border: none;
+      resize: none;
+      outline: none;
+      font-size: 0.9rem;
+      background: transparent;
+      min-height: 44px;
+      color: var(--text);
+    }
+
+    .copilot-composer textarea::placeholder {
+      color: var(--muted);
+    }
+
+    .composer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .send-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+    }
+
+    .stats-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: center;
+      margin: 14px 0 18px;
+    }
+
+    .stat-pill-box {
+      background: var(--surface-soft);
+      border-radius: 16px;
+      padding: 14px 10px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-pill-box strong {
+      display: block;
+      font-size: 1.45rem;
+      margin-top: 6px;
+    }
+
+    .stat-pill-box span {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .student-row:last-child { border-bottom: none; }
+
+    .student-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .student-info h5 { font-size: 0.86rem; }
+    .student-info p { font-size: 0.74rem; color: var(--muted); }
+
+    .status-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .tag-lagging { background: var(--amber-soft); color: var(--amber); }
+    .tag-track { background: var(--rose-soft); color: var(--rose); }
+    .tag-ahead { background: var(--cyan-soft); color: #22d3ee; }
+    .tag-completed { background: var(--teal-soft); color: var(--teal); }
+
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin: 12px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+      flex: 1;
+    }
+
+    .legend-item {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-item strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .gauge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 12px 0;
+    }
+
+    .summary-4col {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.82rem; font-weight: 700; }
+
+    .form-group input, .form-group select {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .tier-card {
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tier-1 { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.30); }
+    .tier-2 { background: rgba(59, 130, 246, 0.13); border-color: rgba(96, 165, 250, 0.32); }
+    .tier-3 { background: rgba(139, 92, 246, 0.13); border-color: rgba(192, 132, 252, 0.32); }
+
+    .tier-card h4 { font-size: 0.94rem; margin: 8px 0 6px; color: var(--text); }
+    .tier-card p, .tier-card li { font-size: 0.82rem; line-height: 1.5; color: var(--text-soft); }
+    .tier-card ul { padding-left: 16px; margin-top: 6px; display: grid; gap: 5px; }
+
+    .quiz-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-card h4 { font-size: 0.9rem; margin-bottom: 8px; }
+    .quiz-card ul { list-style: none; font-size: 0.84rem; display: grid; gap: 4px; margin-bottom: 8px; color: var(--text-soft); }
+
+    table.rubric {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+    table.rubric th, table.rubric td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+      color: var(--text-soft);
+    }
+    table.rubric th { background: var(--surface-soft); color: var(--text); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 500px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .api-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 80;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1120px) {
+      .dash-grid, .analytics-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      body { padding: 0; }
+      .app-frame { grid-template-columns: 1fr; border-radius: 0; }
+      .course-cards, .tier-grid, .copilot-action-grid, .dash-bottom-row { grid-template-columns: 1fr; }
+      .hero-banner { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Ambient Background Orbs -->
+  <div class="ambient-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-frame">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">✦</div>
+          <div class="brand-text">
+            <h1>Classmate AI</h1>
+            <span>Faculty Portal</span>
+          </div>
+        </div>
+
+        <div class="nav-section-title">Overview</div>
+        <button class="nav-item active" onclick="switchView('dashboard', this)">
+          <span>🏠</span> Dashboard
+        </button>
+        <button class="nav-item" onclick="switchView('copilot', this)">
+          <span>🤖</span> AI Co-Pilot
+          <span class="nav-badge">Claude</span>
+        </button>
+        <button class="nav-item" onclick="switchView('architect', this)">
+          <span>🏗️</span> Lesson Architect
+        </button>
+        <button class="nav-item" onclick="switchView('analytics', this)">
+          <span>📊</span> Class Insights
+        </button>
+        <button class="nav-item" onclick="switchView('quiz', this)">
+          <span>📝</span> Quiz &amp; Rubric
+        </button>
+
+        <div class="nav-section-title" style="margin-top: 12px;">Settings</div>
+        <button class="nav-item" onclick="openSettings()">
+          <span>⚙️</span> Claude Connection
+          <span class="nav-badge" id="apiSidebarBadge">Offline</span>
+        </button>
+        <button class="nav-item" onclick="exportLesson()">
+          <span>⬇️</span> Export Lesson (.md)
+        </button>
+      </div>
+
+      <div>
+        <div class="sidebar-promo">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="22" fill="rgba(59, 130, 246, 0.22)"/>
+            <path d="M13 20C13 15.58 17.48 12 23 12C28.52 12 33 15.58 33 20C33 24.42 28.52 28 23 28H17L13 31V20Z" fill="#3B82F6"/>
+            <circle cx="19" cy="20" r="1.5" fill="white"/>
+            <circle cx="23" cy="20" r="1.5" fill="white"/>
+            <circle cx="27" cy="20" r="1.5" fill="white"/>
+            <circle cx="33" cy="29" r="7" fill="#F59E0B"/>
+            <path d="M30 29H36M33 26V32" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <h4>Faculty Doubt Alert</h4>
+          <p>3 concepts flagged across Foundations of AI &amp; Java OOP.</p>
+          <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 7px;" onclick="switchView('analytics', document.querySelectorAll('.nav-item')[3])">Review Insights</button>
+        </div>
+
+        <div class="faculty-mini">
+          <div class="avatar">SS</div>
+          <div>
+            <div style="font-size: 0.82rem; font-weight: 700;">Dr. Sayantan Sinha</div>
+            <div style="font-size: 0.72rem; color: var(--muted);">AI Faculty</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="globalSearch" placeholder="Search Foundations of AI, Java OOP, or students..." oninput="handleSearch(this.value)" />
+        </div>
+
+        <div class="topbar-right">
+          <button class="btn" id="themeBtn" onclick="cycleTheme()" title="Switch Dark Palette">🌌 Midnight</button>
+          <select class="class-select" id="courseSwitch" onchange="switchCourseContext(this.value)">
+            <option value="Foundations of AI">Class A • Foundations of AI</option>
+            <option value="Java Programming (OOP)">Class B • Java Programming (OOP)</option>
+          </select>
+          <button class="icon-btn" title="Flagged Doubts" onclick="switchView('analytics', document.querySelectorAll('.nav-item')[3])">
+            🔔<span class="notif-dot"></span>
+          </button>
+          <button class="icon-btn" title="Open AI Co-Pilot" onclick="switchView('copilot', document.querySelectorAll('.nav-item')[1])">💬</button>
+        </div>
+      </header>
+
+      <div class="view-container">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="dash-grid">
+            <div>
+              <div class="hero-banner">
+                <div>
+                  <h2>Enhance your teaching with AI</h2>
+                  <p>Generate 3-tier differentiated blueprints, Java code traces, and Socratic study scaffolds tailored to every student.</p>
+                  <button class="btn btn-dark" onclick="switchView('copilot', document.querySelectorAll('.nav-item')[1])">Open AI Co-Pilot</button>
+                </div>
+
+                <div class="hero-mini-chat">
+                  <div class="mini-chat-head">
+                    <span>✦ AI Teaching Assistant</span>
+                    <span id="heroTopicPill">AI-101</span>
+                  </div>
+                  <div class="mini-bubble" id="heroPromptPreview">
+                    Create a 3-tier analogy &amp; exit check for Foundations of AI.
+                  </div>
+                  <div class="mini-bubble reply">
+                    Ready! Added "Solar vs. ML Recipe" analogy + 3 tiered lab tasks.
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-head">
+                <h3>Active Syllabus Modules</h3>
+                <button class="btn" onclick="switchView('architect', document.querySelectorAll('.nav-item')[2])">Open Architect →</button>
+              </div>
+
+              <div class="course-cards">
+                <div class="course-card" onclick="openModuleInArchitect('Foundations of AI')">
+                  <div class="course-thumb thumb-ai">
+                    <span class="course-tag">CS-101 • AI</span>
+                    <div style="font-size: 1.5rem;">🤖</div>
+                  </div>
+                  <h4>Foundations of AI: Intelligent Agents &amp; ML</h4>
+                  <div class="course-meta">Cohort: 1st-Year CS • 62 Students</div>
+                  <div class="progress-track"><div class="progress-fill" style="width: 88%;"></div></div>
+                  <div class="progress-label">88% Syllabus Prepped</div>
+                </div>
+
+                <div class="course-card" onclick="openModuleInArchitect('Java Programming (OOP)')">
+                  <div class="course-thumb thumb-java">
+                    <span class="course-tag">CS-102 • Java</span>
+                    <div style="font-size: 1.5rem;">☕</div>
+                  </div>
+                  <h4>Java Programming: OOP, Inheritance &amp; Interfaces</h4>
+                  <div class="course-meta">Cohort: 1st-Year CS • 58 Students</div>
+                  <div class="progress-track"><div class="progress-fill" style="width: 67%;"></div></div>
+                  <div class="progress-label">67% Syllabus Prepped</div>
+                </div>
+
+                <div class="course-card" onclick="openModuleInArchitect('Data Structures & Algorithms')">
+                  <div class="course-thumb thumb-dsa">
+                    <span class="course-tag">CS-201 • DSA</span>
+                    <div style="font-size: 1.5rem;">🌳</div>
+                  </div>
+                  <h4>Data Structures: Stacks, Trees &amp; Big-O</h4>
+                  <div class="course-meta">Cohort: 2nd-Year CS • 54 Students</div>
+                  <div class="progress-track"><div class="progress-fill" style="width: 42%;"></div></div>
+                  <div class="progress-label">42% Syllabus Prepped</div>
+                </div>
+              </div>
+
+              <div class="dash-bottom-row">
+                <div class="white-card">
+                  <div class="section-head" style="margin-bottom: 4px;">
+                    <h3>Upcoming Lab Assessments</h3>
+                    <button class="btn" style="padding: 4px 10px; font-size: 0.74rem;" onclick="switchView('quiz', document.querySelectorAll('.nav-item')[4])">See all ›</button>
+                  </div>
+                  <div class="deadline-item" onclick="openModuleQuiz('Foundations of AI')">
+                    <div>
+                      <div style="font-size: 0.86rem; font-weight: 700;">Foundations of AI Quiz</div>
+                      <div style="font-size: 0.74rem; color: var(--muted);">3-Tier Rubric Ready • Thu</div>
+                    </div>
+                    <div class="ring-badge">
+                      <svg width="40" height="40" viewBox="0 0 36 36">
+                        <circle cx="18" cy="18" r="15" fill="none" stroke="#94a3b8" stroke-opacity="0.25" stroke-width="3.5"/>
+                        <circle cx="18" cy="18" r="15" fill="none" stroke="#60a5fa" stroke-width="3.5" stroke-dasharray="85 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+                      </svg>
+                      <span style="position:absolute;">90%</span>
+                    </div>
+                  </div>
+                  <div class="deadline-item" onclick="openModuleQuiz('Java Programming (OOP)')">
+                    <div>
+                      <div style="font-size: 0.86rem; font-weight: 700;">Java Polymorphism Lab</div>
+                      <div style="font-size: 0.74rem; color: var(--muted);">Code Trace Check • Mon</div>
+                    </div>
+                    <div class="ring-badge">
+                      <svg width="40" height="40" viewBox="0 0 36 36">
+                        <circle cx="18" cy="18" r="15" fill="none" stroke="#94a3b8" stroke-opacity="0.25" stroke-width="3.5"/>
+                        <circle cx="18" cy="18" r="15" fill="none" stroke="#60a5fa" stroke-width="3.5" stroke-dasharray="45 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+                      </svg>
+                      <span style="position:absolute;">45%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="white-card">
+                  <div class="section-head" style="margin-bottom: 4px;">
+                    <h3>Prep Time Saved</h3>
+                    <span style="font-size: 0.75rem; color: var(--muted); font-weight: 600;">Last 7 days</span>
+                  </div>
+                  <div style="display:flex; align-items: baseline; gap: 8px; margin-top: 4px;">
+                    <strong style="font-size: 1.7rem;">5.8</strong>
+                    <span style="font-size: 0.78rem; color: var(--muted);">hours saved this week</span>
+                  </div>
+                  <div class="activity-bars">
+                    <div class="bar-col"><div class="bar-stick" style="height: 45%;"></div><span class="bar-day">Mon</span></div>
+                    <div class="bar-col"><div class="bar-stick" style="height: 32%;"></div><span class="bar-day">Tue</span></div>
+                    <div class="bar-col"><div class="bar-stick" style="height: 55%;"></div><span class="bar-day">Wed</span></div>
+                    <div class="bar-col"><div class="bar-stick" style="height: 40%;"></div><span class="bar-day">Thu</span></div>
+                    <div class="bar-col"><div class="bar-stick peak" style="height: 92%;"></div><span class="bar-day">Fri</span></div>
+                    <div class="bar-col"><div class="bar-stick" style="height: 25%;"></div><span class="bar-day">Sat</span></div>
+                    <div class="bar-col"><div class="bar-stick" style="height: 18%;"></div><span class="bar-day">Sun</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Schedule -->
+            <div class="schedule-panel">
+              <h3 style="font-size: 1rem;">Schedule</h3>
+              <div class="greeting-row">
+                <div class="avatar" style="width: 44px; height: 44px;">SS</div>
+                <div>
+                  <div style="font-size: 0.92rem; font-weight: 700;">Good Morning, Dr. Sayantan! 👋</div>
+                  <div style="font-size: 0.75rem; color: var(--muted);">2 lectures &amp; 1 Java lab today</div>
+                </div>
+              </div>
+
+              <div class="calendar-strip" id="calendarStrip">
+                <div class="cal-day" onclick="selectCalDay(this)">Mon<strong>23</strong></div>
+                <div class="cal-day active" onclick="selectCalDay(this)">Tue<strong>24</strong></div>
+                <div class="cal-day" onclick="selectCalDay(this)">Wed<strong>25</strong></div>
+                <div class="cal-day" onclick="selectCalDay(this)">Thu<strong>26</strong></div>
+                <div class="cal-day" onclick="selectCalDay(this)">Fri<strong>27</strong></div>
+                <div class="cal-day" onclick="selectCalDay(this)">Sat<strong>28</strong></div>
+                <div class="cal-day" onclick="selectCalDay(this)">Sun<strong>29</strong></div>
+              </div>
+
+              <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 6px;">Today</div>
+              <div class="lecture-slot">
+                <span class="slot-badge">● Lecture • 10:30 – 11:30</span>
+                <div style="font-size: 0.88rem; font-weight: 700;">Foundations of AI (CS-101)</div>
+                <div style="font-size: 0.75rem; color: var(--muted); margin: 3px 0 10px;">Topic: Intelligent Agents &amp; ML</div>
+                <button class="btn btn-primary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="openModuleInArchitect('Foundations of AI')">Launch Blueprint</button>
+              </div>
+
+              <div class="lecture-slot">
+                <span class="slot-badge" style="background: var(--purple-soft); color: var(--purple);">Lab • 14:00 – 15:30</span>
+                <div style="font-size: 0.88rem; font-weight: 700;">Java Programming OOP (CS-102)</div>
+                <div style="font-size: 0.75rem; color: var(--muted); margin: 3px 0 10px;">Topic: Inheritance &amp; Polymorphism</div>
+                <button class="btn" style="padding: 6px 12px; font-size: 0.75rem;" onclick="openModuleInArchitect('Java Programming (OOP)')">Open Lab Plan</button>
+              </div>
+
+              <div style="font-size: 0.85rem; font-weight: 700; margin: 16px 0 6px;">Tomorrow</div>
+              <div class="lecture-slot">
+                <span class="slot-badge" style="background: var(--teal-soft); color: var(--teal);">Review • 11:00 – 12:00</span>
+                <div style="font-size: 0.88rem; font-weight: 700;">Struggling Cohort Clinic</div>
+                <div style="font-size: 0.75rem; color: var(--muted);">Focus: Java `.equals()` &amp; ML Overfitting</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: AI CO-PILOT -->
+        <section id="view-copilot" class="view">
+          <div class="copilot-canvas">
+            <div class="copilot-top">
+              <div style="font-size: 0.84rem; font-weight: 700; color: var(--blue-bright);">
+                ✦ Faculty AI Co-Pilot • Context: <span id="copilotTopicLabel">Foundations of AI</span>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <select id="copilotMode" class="class-select" style="padding: 6px 12px; font-size: 0.78rem;">
+                  <option value="prep">Teacher Prep Mode (Full Solutions)</option>
+                  <option value="guardrail">Test Student Anti-Cheat Guardrail</option>
+                </select>
+                <button class="btn" style="padding: 6px 12px; font-size: 0.78rem;" onclick="resetCopilot()">Reset</button>
+              </div>
+            </div>
+
+            <div class="copilot-hero" id="copilotHero">
+              <svg width="88" height="88" viewBox="0 0 96 96" fill="none">
+                <circle cx="48" cy="48" r="40" fill="url(#botGlow)" opacity="0.38"/>
+                <rect x="26" y="24" width="44" height="34" rx="14" fill="#1E293B" stroke="#60A5FA" stroke-width="2"/>
+                <rect x="33" y="32" width="30" height="18" rx="8" fill="#020617"/>
+                <circle cx="42" cy="41" r="2.8" fill="#60A5FA"/>
+                <circle cx="54" cy="41" r="2.8" fill="#60A5FA"/>
+                <circle cx="48" cy="17" r="4" fill="#60A5FA"/>
+                <line x1="48" y1="21" x2="48" y2="24" stroke="#60A5FA" stroke-width="2"/>
+                <rect x="34" y="61" width="28" height="16" rx="8" fill="#1E293B" stroke="#60A5FA" stroke-width="2"/>
+                <rect x="41" y="65" width="14" height="7" rx="3.5" fill="#34D399"/>
+                <circle cx="76" cy="33" r="8" fill="#10B981"/>
+                <path d="M72.5 33H79.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                <defs>
+                  <radialGradient id="botGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(48 48) rotate(90) scale(40)">
+                    <stop stop-color="#3B82F6"/>
+                    <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+              </svg>
+
+              <h2>Welcome to AI Co-Pilot</h2>
+              <p>Get personalized lecture analogies, Java/AI code traces, and tiered classroom scaffolds</p>
+
+              <div class="copilot-action-grid">
+                <div class="copilot-card" onclick="triggerCopilotPrompt('Give me a 3-minute classroom board analogy for this topic.')">
+                  <div class="ring-icon">💡</div>
+                  <span>Explain today's lesson</span>
+                </div>
+                <div class="copilot-card" onclick="triggerCopilotPrompt('Give me a short live Java or AI code snippet to trace in class.')">
+                  <div class="ring-icon">💻</div>
+                  <span>Give example code</span>
+                </div>
+                <div class="copilot-card" onclick="triggerCopilotPrompt('Summarize the 3 key concepts and common student mistakes.')">
+                  <div class="ring-icon">📑</div>
+                  <span>Summarize key concepts</span>
+                </div>
+                <div class="copilot-card" onclick="triggerCopilotPrompt('Create 2 quick viva / formative questions on this topic.')">
+                  <div class="ring-icon">🎯</div>
+                  <span>Quiz class on topic</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="copilot-thread" id="copilotThread"></div>
+
+            <div class="copilot-composer">
+              <textarea id="copilotInput" placeholder="Write here... (e.g., 'Explain overfitting vs underfitting' or 'Java interface vs abstract class demo')" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendCopilot(); }"></textarea>
+              <div class="composer-footer">
+                <div style="display:flex; gap:8px;">
+                  <button class="btn" style="padding: 5px 10px; font-size: 0.75rem;" onclick="triggerCopilotPrompt('Test anti-cheat guardrail: give me the direct assignment answer')">🛡️ Test Guardrail</button>
+                </div>
+                <button class="send-circle" onclick="sendCopilot()">↑</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CLASS ANALYTICS -->
+        <section id="view-analytics" class="view">
+          <div class="section-head">
+            <h2 style="font-size: 1.25rem;">Class Performance &amp; Doubt Analytics — <span id="analyticsCourseName" style="color: var(--blue-bright);">Foundations of AI</span></h2>
+            <span class="status-tag tag-completed">Teacher Diagnostic View</span>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="white-card">
+              <div class="section-head">
+                <h3>Class Statistics</h3>
+                <span style="font-size: 0.78rem; color: var(--muted); font-weight: 600;">Current Semester</span>
+              </div>
+              <div class="stats-trio">
+                <div class="stat-pill-box">
+                  <div style="font-size: 1.5rem;">🎓</div>
+                  <strong id="statTotal">62</strong>
+                  <span>Total Students</span>
+                </div>
+                <div class="stat-pill-box" style="background: var(--rose-soft);">
+                  <div style="font-size: 1.5rem;">⚠️</div>
+                  <strong id="statStruggling" style="color: var(--rose);">16</strong>
+                  <span>Struggling (Tier 1)</span>
+                </div>
+                <div class="stat-pill-box" style="background: var(--teal-soft);">
+                  <div style="font-size: 1.5rem;">🚀</div>
+                  <strong id="statExcelling" style="color: var(--teal);">46</strong>
+                  <span>On Track / Excelling</span>
+                </div>
+              </div>
+              <div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 6px;">Syllabus Mastery Progress</div>
+              <div class="progress-track" style="height: 9px;"><div class="progress-fill" id="statProgressBar" style="width: 68%;"></div></div>
+              <div class="progress-label" id="statProgressText">68% of class mastered core concepts</div>
+            </div>
+
+            <div class="white-card">
+              <div class="section-head">
+                <h3>Overall Class Performance</h3>
+                <span style="font-size: 0.76rem; color: var(--blue-bright); font-weight: 700;">Skill Proficiency</span>
+              </div>
+              <div class="donut-layout">
+                <svg width="128" height="128" viewBox="0 0 42 42">
+                  <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#10b981" stroke-width="6.5" stroke-dasharray="45 55" stroke-dashoffset="25"/>
+                  <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#06b6d4" stroke-width="6.5" stroke-dasharray="25 75" stroke-dashoffset="-20"/>
+                  <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#f59e0b" stroke-width="6.5" stroke-dasharray="15 85" stroke-dashoffset="-45"/>
+                  <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#ef4444" stroke-width="6.5" stroke-dasharray="15 85" stroke-dashoffset="-60"/>
+                  <text x="21" y="22.5" text-anchor="middle" font-size="6.2" font-weight="800" fill="#f1f5f9">70%</text>
+                </svg>
+
+                <div class="legend-grid">
+                  <div class="legend-item"><span class="dot" style="background:#10b981;"></span>Advanced<strong>45%</strong></div>
+                  <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>Intermediate<strong>15%</strong></div>
+                  <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span>Basic (Tier 1)<strong>15%</strong></div>
+                  <div class="legend-item"><span class="dot" style="background:#06b6d4;"></span>Proficient<strong>25%</strong></div>
+                </div>
+              </div>
+
+              <div style="font-size: 0.82rem; font-weight: 700; margin-bottom: 6px;">Top Monitored Students</div>
+              <div id="topStudentsList"></div>
+            </div>
+
+            <div class="white-card">
+              <div class="section-head">
+                <h3>Struggling &amp; Excelling</h3>
+                <span style="font-size: 0.76rem; color: var(--muted);">Click View for AI Intervention</span>
+              </div>
+              <div style="font-size: 0.78rem; font-weight: 700; color: var(--rose); margin-bottom: 6px;">● Bottom 3 Needing Tier-1 Support</div>
+              <div id="strugglingList"></div>
+
+              <div style="font-size: 0.78rem; font-weight: 700; color: var(--teal); margin: 14px 0 6px;">★ Top 2 Excelling (Ready for Tier 3)</div>
+              <div id="excellingList"></div>
+            </div>
+
+            <div class="white-card">
+              <div class="section-head">
+                <h3>Performance Summary</h3>
+                <span style="font-size: 0.76rem; color: var(--muted);">Module Readiness</span>
+              </div>
+
+              <div class="gauge-row">
+                <svg width="145" height="88" viewBox="0 0 120 72">
+                  <path d="M 14 62 A 46 46 0 0 1 106 62" fill="none" stroke="#94a3b8" stroke-opacity="0.25" stroke-width="13" stroke-linecap="round"/>
+                  <path d="M 14 62 A 46 46 0 0 1 92 27" fill="none" stroke="#34d399" stroke-width="13" stroke-linecap="round"/>
+                  <text x="60" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#f1f5f9" id="gaugeText">68%</text>
+                </svg>
+
+                <div>
+                  <div style="font-size: 1rem; font-weight: 800;">Proficient</div>
+                  <div style="font-size: 0.76rem; color: var(--muted);">Average Class Proficiency</div>
+                </div>
+
+                <div style="font-size: 2.3rem;">🏆</div>
+              </div>
+
+              <div class="summary-4col">
+                <div><strong style="color:var(--amber); display:block;">Lagging</strong>10 Students (16%)</div>
+                <div><strong style="color:var(--rose); display:block;">On Track</strong>14 Students (23%)</div>
+                <div><strong style="color:var(--teal); display:block;">Completed</strong>26 Students (42%)</div>
+                <div><strong style="color:var(--blue-bright); display:block;">Ahead</strong>12 Students (19%)</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: LESSON ARCHITECT -->
+        <section id="view-architect" class="view">
+          <div class="white-card" style="margin-bottom: 18px;">
+            <div class="section-head">
+              <div>
+                <h2 style="font-size: 1.2rem;">3-Tier Educational Architecture Generator</h2>
+                <p style="font-size: 0.84rem; color: var(--muted); margin-top: 2px;">Design meaningful pathways for struggling, core, and advanced CS learners.</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn" onclick="loadArchitectTopic('Foundations of AI')">🤖 Foundations of AI</button>
+                <button class="btn" onclick="loadArchitectTopic('Java Programming (OOP)')">☕ Java Programming</button>
+                <button class="btn" onclick="loadArchitectTopic('Data Structures & Algorithms')">🌳 DSA &amp; Big-O</button>
+                <button class="btn" onclick="loadArchitectTopic('Database Management Systems')">🗄️ DBMS &amp; SQL</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Topic / Lecture Title</label>
+                <input type="text" id="archTopic" value="Foundations of AI" />
+              </div>
+              <div class="form-group">
+                <label>Cohort Level</label>
+                <select id="archLevel">
+                  <option selected>1st-Year Undergraduate (CS)</option>
+                  <option>2nd-Year Engineering / CS</option>
+                  <option>Grade 11–12 Computer Science</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label>Course Learning Outcome</label>
+                <input type="text" id="archObj" value="Understand intelligent agents, rule-based systems vs. machine learning, and ethical AI limits." />
+              </div>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-primary" id="btnGenBlueprint" onclick="generateBlueprint()">✨ Generate 3-Tier Blueprint</button>
+              <button class="btn" onclick="copyBlueprint()">📋 Copy Blueprint</button>
+            </div>
+          </div>
+
+          <div class="white-card">
+            <h3 id="bpTitle" style="font-size: 1.1rem;">Lesson Blueprint: Foundations of AI</h3>
+            <p id="bpAnalogy" style="font-size: 0.86rem; color: var(--text-soft); margin-top: 8px; line-height: 1.55; background: var(--surface-soft); padding: 12px; border-radius: 12px; border: 1px solid var(--border);"></p>
+
+            <div class="tier-grid" id="bpTiers"></div>
+
+            <div class="dash-bottom-row" style="margin-top: 16px;">
+              <div class="white-card" style="background: var(--surface-soft);">
+                <h4 style="font-size: 0.88rem; margin-bottom: 8px;">⚠️ Misconceptions to Address</h4>
+                <ul id="bpMisconceptions" style="padding-left: 18px; font-size: 0.82rem; line-height: 1.55; color: var(--text-soft);"></ul>
+              </div>
+              <div class="white-card" style="background: var(--surface-soft);">
+                <h4 style="font-size: 0.88rem; margin-bottom: 8px;">❓ Quick Exit-Ticket Checks</h4>
+                <ul id="bpExits" style="padding-left: 18px; font-size: 0.82rem; line-height: 1.55; color: var(--text-soft);"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: QUIZ & RUBRIC -->
+        <section id="view-quiz" class="view">
+          <div class="white-card">
+            <div class="section-head">
+              <div>
+                <h2 style="font-size: 1.18rem;">Formative Quiz &amp; Faculty Rubric — <span id="quizModuleName" style="color: var(--blue-bright);">Foundations of AI</span></h2>
+                <p style="font-size: 0.84rem; color: var(--muted);">Auto-aligned to Tier 1, Tier 2, and Tier 3 outcomes.</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn" onclick="toggleQuizAnswers()" id="quizAnsToggle">👁️ Hide Answer Keys</button>
+                <button class="btn btn-primary" id="btnGenQuiz" onclick="renderQuiz(true)">🔄 Generate Fresh Quiz</button>
+              </div>
+            </div>
+
+            <div id="quizList"></div>
+
+            <h3 style="margin: 20px 0 8px; font-size: 1rem;">4-Level Grading Rubric</h3>
+            <table class="rubric">
+              <thead>
+                <tr>
+                  <th>Criteria</th>
+                  <th>Beginning (Tier 1)</th>
+                  <th>Developing</th>
+                  <th>Proficient (Tier 2)</th>
+                  <th>Exemplary (Tier 3)</th>
+                </tr>
+              </thead>
+              <tbody id="rubricTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Intervention Modal -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal">
+      <h3 id="modalStudentName" style="margin-bottom: 4px;">Student Diagnostic</h3>
+      <p id="modalStudentMeta" style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;"></p>
+      <div style="background: var(--surface-soft); padding: 14px; border-radius: 14px; font-size: 0.86rem; line-height: 1.55; margin-bottom: 16px; border: 1px solid var(--border); color: var(--text-soft);" id="modalStudentAdvice"></div>
+      <div id="modalStudentAI" style="font-size:.86rem; line-height:1.55; color: var(--text-soft); margin-bottom: 14px;"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+        <button class="btn" onclick="askStudentPlan()">✦ Ask Claude for a plan</button>
+        <button class="btn" onclick="closeStudentModal()">Close</button>
+        <button class="btn btn-primary" onclick="closeStudentModal(); showToast('Tier-1 scaffold pack assigned to student!');">Assign Tier-1 Scaffold</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claude connection modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin-bottom: 8px;">Claude AI connection</h3>
+      <div class="api-status-pill" id="apiStatusPill">● Offline (Built-in CS Engine Active)</div>
+      <p style="font-size: 0.84rem; color: var(--muted); line-height: 1.55; margin-bottom: 14px;">
+        Classmate AI is wired to Claude. No API key needed: the AI Co-Pilot, Lesson Architect, quiz generation and student plans all use the connection of whoever opens this page. If it shows Offline, the built-in engine keeps working.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" onclick="closeSettings()">Close</button>
+        <button class="btn btn-primary" onclick="connectClaude()">Reconnect Claude</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Done!</div>
+
+  <script>
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+    const state = { topic: "Foundations of AI", ai: null, showAnswers: true, themeIndex: 0, history: [], student: null, busy: false };
+
+    const themes = [
+      { cls: "", label: "🌌 Midnight" },
+      { cls: "theme-nebula", label: "🔮 Nebula" },
+      { cls: "theme-ocean", label: "🌊 Deep Ocean" }
+    ];
+
+    function cycleTheme() {
+      state.themeIndex = (state.themeIndex + 1) % themes.length;
+      document.body.classList.remove("theme-nebula", "theme-ocean");
+      if (themes[state.themeIndex].cls) {
+        document.body.classList.add(themes[state.themeIndex].cls);
+      }
+      document.getElementById("themeBtn").textContent = themes[state.themeIndex].label;
+      store.set("classmate_dark_theme", String(state.themeIndex));
+    }
+
+    (function initTheme() {
+      const saved = parseInt(store.get("classmate_dark_theme") || "0", 10);
+      if (saved >= 0 && saved < themes.length) {
+        state.themeIndex = saved;
+        if (themes[saved].cls) document.body.classList.add(themes[saved].cls);
+        document.getElementById("themeBtn").textContent = themes[saved].label;
+      }
+    })();
+
+    const topicBank = {
+      "Foundations of AI": {
+        short: "AI-101",
+        objective: "Understand intelligent agents, rule-based systems vs. machine learning, and ethical AI limits.",
+        analogy: "Think of Rule-Based AI vs. Machine Learning like cooking with a fixed recipe vs. learning by tasting: in traditional code you manually write every rule ('add 2g salt'), whereas in Machine Learning you show 1,000 labeled examples and let the model learn the decision boundary itself.",
+        tier1: {
+          title: "Foundational: Intelligent Agents & PEAS",
+          goal: "Distinguish rule-based automation from data-driven Machine Learning.",
+          tasks: [
+            "Classify 6 real-world systems (Spam Filter, Thermostat, Chess Bot, Face ID) as Rule-Based vs. ML.",
+            "Map Sensors and Actuators for an autonomous delivery robot.",
+            "Identify how bad training data creates inaccurate predictions."
+          ]
+        },
+        tier2: {
+          title: "Core Mastery: Learning Paradigms & Search",
+          goal: "Compare Supervised, Unsupervised, and Reinforcement Learning + trace BFS/A* search.",
+          tasks: [
+            "Select the right ML paradigm for 3 engineering scenarios.",
+            "Trace Breadth-First Search vs. Heuristic A* on a 4x4 grid.",
+            "Diagnose overfitting vs. underfitting from train/test accuracy curves."
+          ]
+        },
+        tier3: {
+          title: "Deep Challenge: AI Bias & Guardrail Architecture",
+          goal: "Audit failure modes and design human-in-the-loop safeguards.",
+          tasks: [
+            "Critique dataset bias in an automated resume screening case study.",
+            "Design a hallucination mitigation pipeline for a campus FAQ bot.",
+            "Argue where deterministic code outperforms generative AI."
+          ]
+        },
+        misconceptions: [
+          "Thinking AI 'understands' meaning like humans rather than computing statistical probabilities.",
+          "Confusing AI (umbrella field), Machine Learning, and Deep Learning/LLMs.",
+          "Assuming larger datasets automatically remove bias."
+        ],
+        exits: [
+          "Give one engineering task where a simple `if-else` program is better than Machine Learning.",
+          "What does it mean if a model gets 99% training accuracy but 55% test accuracy?"
+        ],
+        code: `# Lecture Trace: Simple Reflex Agent\ndef reflex_agent(percept):\n    if percept == "Obstacle": return "TURN_RIGHT"\n    if percept == "Goal": return "STOP"\n    return "MOVE_FORWARD"`,
+        quiz: [
+          {
+            q: "1. [Foundational] Which task is best suited for Machine Learning rather than hardcoded if-else rules?",
+            opts: ["A) Calculating fixed GST tax", "B) Recognizing handwritten digits (0–9)", "C) Sorting roll numbers", "D) Converting Celsius to Kelvin"],
+            ans: "B) Handwriting varies across writers, making explicit rules impractical."
+          },
+          {
+            q: "2. [Core] A model scores 98% on training data but 60% on unseen test data. What occurred?",
+            opts: ["A) Underfitting", "B) Overfitting", "C) Fast convergence", "D) Zero variance"],
+            ans: "B) Overfitting — the model memorized noise instead of generalizing."
+          },
+          {
+            q: "3. [Challenge] Why do production LLM assistants still require human verification in healthcare or grading?",
+            opts: ["A) LLMs can hallucinate plausible-sounding but factually false outputs", "B) CPUs cannot print text", "C) SQL replaces AI", "D) LLMs only work offline"],
+            ans: "A) Probabilistic token prediction does not guarantee factual truth."
+          }
+        ],
+        analytics: {
+          total: 62, struggling: 16, excelling: 46, progress: 68,
+          top: [
+            { name: "Aarav Mehta", level: "Advanced", status: "Completed", tag: "tag-completed" },
+            { name: "Diya Nair", level: "Proficient", status: "Ahead", tag: "tag-ahead" },
+            { name: "Rohan Das", level: "Intermediate", status: "On Track", tag: "tag-track" }
+          ],
+          bottom: [
+            { name: "Kabir Singh", sub: "Foundations of AI • Overfitting", issue: "Confuses overfitting with underfitting on accuracy graphs. Recommend Tier-1 visual curve walkthrough." },
+            { name: "Sneha Rao", sub: "Foundations of AI • PEAS Agent", issue: "Mixes up Sensors vs. Actuators in autonomous agent tasks. Assign PEAS matching sheet." },
+            { name: "Vikram Joshi", sub: "Foundations of AI • ML vs Rules", issue: "Uses ML for deterministic math problems. Needs Rule-Based vs ML decision chart." }
+          ],
+          excel: [
+            { name: "Aarav Mehta", sub: "Foundations of AI • A* Search", issue: "Completed all Tier-2 labs early. Ready for Tier-3 AI Bias & Guardrail Architecture challenge." },
+            { name: "Diya Nair", sub: "Foundations of AI • Neural Nets", issue: "Strong grasp of loss functions. Assign mini-project on prompt evaluation metrics." }
+          ]
+        }
+      },
+      "Java Programming (OOP)": {
+        short: "JAVA-102",
+        objective: "Apply classes, objects, encapsulation, inheritance, and polymorphism to build modular Java programs.",
+        analogy: "Think of a Java Class as an architectural blueprint for an electric car, and Objects as the real cars built from it: every car shares the same methods (`accelerate()`), while each car holds its own independent state (`color = 'Blue'`, `battery = 85%`).",
+        tier1: {
+          title: "Foundational: Classes, Constructors & Heap Memory",
+          goal: "Write a clean Java class with private fields, a constructor, and getters/setters.",
+          tasks: [
+            "Trace `Student s1 = new Student(\"Riya\", 101);` on a stack-vs-heap diagram.",
+            "Fix 3 starter bugs in a broken `BankAccount` class.",
+            "Predict output when two objects update instance fields independently."
+          ]
+        },
+        tier2: {
+          title: "Core Mastery: Inheritance & Polymorphism",
+          goal: "Use `extends`, `@Override`, and dynamic dispatch cleanly.",
+          tasks: [
+            "Build `Vehicle` with `Car` and `Bike` subclasses overriding `range()`.",
+            "Loop over a `Vehicle[]` array to demonstrate runtime polymorphism.",
+            "Validate data inside setter methods to enforce encapsulation."
+          ]
+        },
+        tier3: {
+          title: "Deep Challenge: Interfaces & Design Trade-offs",
+          goal: "Decouple code with interfaces and debug `equals()` / `NullPointerException` traps.",
+          tasks: [
+            "Implement a `Payable` interface across `Employee` and `VendorInvoice`.",
+            "Refactor brittle inheritance into Composition (`has-a`).",
+            "Resolve a `==` vs `.equals()` String comparison bug."
+          ]
+        },
+        misconceptions: [
+          "Confusing a Class (blueprint) with an Object (instance created with `new`).",
+          "Using `==` to compare String text instead of `.equals()`.",
+          "Assuming `private` superclass fields are directly editable inside subclasses."
+        ],
+        exits: [
+          "Why does Java disallow multiple class inheritance yet allow multiple interfaces?",
+          "What happens if you call `s.getName()` before `s = new Student()`?"
+        ],
+        code: `// Lecture Live Trace: Runtime Polymorphism\nclass Animal { void speak() { System.out.println("..."); } }\nclass Dog extends Animal {\n    @Override void speak() { System.out.println("Woof!"); }\n}\nAnimal a = new Dog();\na.speak(); // Prints "Woof!" via dynamic dispatch`,
+        quiz: [
+          {
+            q: "1. [Foundational] Which keyword allocates heap memory and invokes a constructor in Java?",
+            opts: ["A) class", "B) static", "C) new", "D) void"],
+            ans: "C) `new` creates the object instance in heap memory."
+          },
+          {
+            q: "2. [Core] Given `Animal a = new Dog();`, which `speak()` runs when `a.speak()` executes?",
+            opts: ["A) Animal's speak()", "B) Dog's overridden speak()", "C) Compile error", "D) Both"],
+            ans: "B) Dynamic method dispatch resolves the overridden method on the runtime object."
+          },
+          {
+            q: "3. [Challenge] Why is `s1.equals(s2)` safer than `s1 == s2` for comparing Strings?",
+            opts: ["A) `==` checks memory reference equality, `.equals()` compares characters", "B) `==` only works for ints", "C) `.equals()` skips null", "D) No difference"],
+            ans: "A) Two separate String objects can hold identical text at different memory addresses."
+          }
+        ],
+        analytics: {
+          total: 58, struggling: 14, excelling: 44, progress: 64,
+          top: [
+            { name: "Ishaan Kulkarni", level: "Advanced", status: "Completed", tag: "tag-completed" },
+            { name: "Meera Iyer", level: "Proficient", status: "Ahead", tag: "tag-ahead" },
+            { name: "Tanvi Shah", level: "Intermediate", status: "On Track", tag: "tag-track" }
+          ],
+          bottom: [
+            { name: "Arjun Patel", sub: "Java OOP • == vs .equals()", issue: "Uses `==` on Scanner String inputs causing login check failures. Assign String memory trace." },
+            { name: "Neha Gupta", sub: "Java OOP • Constructors", issue: "Triggers NullPointerException by skipping `new`. Recommend Tier-1 heap diagram exercise." },
+            { name: "Siddharth Roy", sub: "Java OOP • Interfaces", issue: "Confuses `extends` vs `implements`. Needs 2-column comparison sheet." }
+          ],
+          excel: [
+            { name: "Ishaan Kulkarni", sub: "Java OOP • Design Patterns", issue: "Built clean Strategy Pattern using interfaces. Ready for Tier-3 Composition refactor." },
+            { name: "Meera Iyer", sub: "Java OOP • Collections", issue: "Mastered polymorphism labs. Assign custom Comparable sorting challenge." }
+          ]
+        }
+      },
+      "Data Structures & Algorithms": {
+        short: "DSA-201",
+        objective: "Analyze Arrays, Stacks, Linked Lists, Trees, and Big-O time complexity.",
+        analogy: "An Array is a numbered bookshelf (instant O(1) lookup), a Stack is a tray pile (Last-In First-Out), and Binary Search is a guessing game that cuts possibilities in half every step (O(log n)).",
+        tier1: {
+          title: "Foundational: Linear Structures by Hand",
+          goal: "Trace Stack push/pop and Queue enqueue/dequeue operations.",
+          tasks: ["Reverse `'JAVA'` using a Stack diagram.", "Trace a 4-job printer Queue.", "Contrast O(1) array indexing with linear scan."]
+        },
+        tier2: {
+          title: "Core Mastery: Linked Lists & Big-O",
+          goal: "Analyze O(1), O(n), O(log n) and update Linked List pointers safely.",
+          tasks: ["Draw middle-node insertion pointer steps.", "Rank 5 loops by Big-O.", "Solve Valid Parentheses using Stack."]
+        },
+        tier3: {
+          title: "Deep Challenge: HashMaps & Trees",
+          goal: "Optimize O(n²) brute force down to O(n).",
+          tasks: ["Solve Two-Sum in O(n) with a HashMap.", "Trace In-Order & Level-Order BST traversals.", "Explain unbalanced BST worst-case O(n)."]
+        },
+        misconceptions: [
+          "Thinking Big-O measures milliseconds instead of growth rate with N.",
+          "Forgetting ArrayList front-insert shifts all elements in O(n).",
+          "Overwriting `head.next` before saving the tail reference."
+        ],
+        exits: ["Why does Binary Search fail on an unsorted array?", "Which structure models browser Back history?"],
+        code: `// O(n) Two Sum in Java\nMap<Integer, Integer> map = new HashMap<>();\nfor (int i = 0; i < nums.length; i++) {\n    if (map.containsKey(target - nums[i])) return new int[]{map.get(target - nums[i]), i};\n    map.put(nums[i], i);\n}`,
+        quiz: [
+          { q: "1. [Foundational] Which structure follows LIFO?", opts: ["A) Queue", "B) Stack", "C) Tree", "D) Graph"], ans: "B) Stack removes the most recently added item first." },
+          { q: "2. [Core] Worst-case time complexity of Binary Search?", opts: ["A) O(1)", "B) O(log n)", "C) O(n)", "D) O(n²)"], ans: "B) Halving the search range gives O(log n)." },
+          { q: "3. [Challenge] Why use a HashMap for Two-Sum?", opts: ["A) Reduces lookup from O(n) scan to O(1) average", "B) Sorts input automatically", "C) Uses zero memory", "D) Replaces loops"], ans: "A) Constant-time average lookup drops total runtime to O(n)." }
+        ]
+      },
+      "Database Management Systems": {
+        short: "DBMS-202",
+        objective: "Design 3NF relational schemas and write multi-table SQL JOIN queries.",
+        analogy: "Normalization is like storing a Department's phone number in ONE table instead of repeating it on 5,000 student rows—so updating it once prevents contradictory data.",
+        tier1: {
+          title: "Foundational: Keys & Basic SELECT",
+          goal: "Identify Primary Keys and Foreign Keys.",
+          tasks: ["Spot duplicate anomalies in a flat spreadsheet.", "Pick PK/FK for Students & Courses.", "Write 3 `SELECT ... WHERE` queries."]
+        },
+        tier2: {
+          title: "Core Mastery: 3NF & SQL JOINs",
+          goal: "Normalize to 3NF and write INNER/LEFT JOINs.",
+          tasks: ["Split a 1NF table into 3NF.", "Write a `LEFT JOIN` to find unenrolled students.", "Aggregate counts using `GROUP BY` + `HAVING`."]
+        },
+        tier3: {
+          title: "Deep Challenge: ACID & Indexing",
+          goal: "Analyze transaction safety and index trade-offs.",
+          tasks: ["Trace Atomicity in a failed bank transfer.", "Contrast B-Tree read speed vs write overhead.", "Model Many-to-Many with a junction table."]
+        },
+        misconceptions: [
+          "Using `WHERE` instead of `HAVING` for aggregate filters.",
+          "Confusing `INNER JOIN` with `LEFT JOIN`.",
+          "Thinking normalization hurts rather than protects data integrity."
+        ],
+        exits: ["What is an update anomaly?", "Why do Many-to-Many links need a junction table?"],
+        code: `-- Find students not enrolled in any course\nSELECT s.name FROM Students s\nLEFT JOIN Enrollments e ON s.id = e.student_id\nWHERE e.course_id IS NULL;`,
+        quiz: [
+          { q: "1. [Foundational] What enforces valid cross-table links?", opts: ["A) Foreign Key", "B) ORDER BY", "C) LIKE", "D) DISTINCT"], ans: "A) Foreign Key enforces referential integrity." },
+          { q: "2. [Core] Which clause filters aggregated groups?", opts: ["A) WHERE", "B) HAVING", "C) LIMIT", "D) FROM"], ans: "B) HAVING filters after GROUP BY." },
+          { q: "3. [Challenge] Which ACID property guarantees all-or-nothing execution?", opts: ["A) Atomicity", "B) Durability", "C) Indexing", "D) Schema"], ans: "A) Atomicity." }
+        ]
+      }
+    };
+
+    function getLessonData(topic, obj) {
+      if (topicBank[topic]) return topicBank[topic];
+      return {
+        short: "CS-CUSTOM",
+        objective: obj || `Master core concepts and applied problem solving in ${topic}.`,
+        analogy: `Think of "${topic}" like engineering a reliable system: learn the core components first (Tier 1), connect how they interact under standard rules (Tier 2), and stress-test edge cases (Tier 3).`,
+        tier1: { title: "Foundational: Core Mechanics", goal: `Build clear intuition for ${topic}.`, tasks: [`Define 4 key terms in ${topic}.`, `Trace one guided example.`, `Summarize the main rule in 2 sentences.`] },
+        tier2: { title: "Core Mastery: Applied Practice", goal: `Solve standard problems in ${topic}.`, tasks: [`Complete 3 structured exercises.`, `Compare two approaches.`, `Peer-review assumptions.`] },
+        tier3: { title: "Deep Challenge: Edge Cases", goal: `Analyze failure modes & optimization in ${topic}.`, tasks: [`Debug a flawed sample.`, `Evaluate scaling trade-offs.`, `Write one original exam prompt.`] },
+        misconceptions: [`Memorizing syntax in ${topic} without tracing state.`, `Skipping boundary/edge case checks.`],
+        exits: [`What is the core rule governing ${topic}?`, `Where do beginners most often introduce a bug?`],
+        code: `// Guided Trace for ${topic}\n// 1. Validate inputs\n// 2. Execute core ${topic} logic\n// 3. Assert expected output`,
+        quiz: [
+          { q: `1. [Foundational] What is the main goal of ${topic}?`, opts: ["A) Pure decoration", `B) ${obj || `Structured problem solving in ${topic}`}`, "C) Empty inputs only", "D) None"], ans: "B) Understanding core rules enables transfer to unseen problems." },
+          { q: `2. [Core] What should be checked before optimizing ${topic}?`, opts: ["A) Correctness & edge cases", "B) Random guesses", "C) Skipping tests", "D) Deleting constraints"], ans: "A) Correctness on constraints and edge cases comes first." },
+          { q: `3. [Challenge] A solution fails only on extreme inputs. Next step?`, opts: ["A) Trace boundary conditions", "B) Ignore it", "C) Hardcode output", "D) Remove tests"], ans: "A) Edge-case tracing reveals hidden assumptions." }
+        ]
+      };
+    }
+
+    const SYSTEM = () => `You are Classmate AI, a faculty co-pilot for university computer science teachers. The current course is "${state.topic}". Be concise, practical and classroom-ready. Use short markdown.`;
+
+    async function callClaude(prompt, opts = {}) {
+      if (!state.ai) return null;
+      const r = await state.ai(prompt, { cache: false, ...opts });
+      return r.text || "";
+    }
+
+    function parseJSON(raw) {
+      const t = raw.replace(/```json|```/gi, "").trim();
+      const i = Math.min(...["{", "["].map(c => t.indexOf(c)).filter(n => n >= 0));
+      return JSON.parse(t.slice(i));
+    }
+
+    function deepEsc(v) { return typeof v === "string" ? esc(v) : Array.isArray(v) ? v.map(deepEsc) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepEsc(x)])) : v; }
+    function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function md(text) {
+      const blocks = [];
+      let t = esc(text).replace(/```[a-z]*\n?([\s\S]*?)(```|$)/g, (_, c) => { blocks.push(c.replace(/\n$/, "")); return "\u0000" + (blocks.length - 1) + "\u0000"; });
+      t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      const out = []; let list = null;
+      for (const line of t.split("\n")) {
+        let m;
+        if ((m = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/))) {
+          const tag = /^\s*\d/.test(line) ? "ol" : "ul";
+          if (list !== tag) { if (list) out.push("</" + list + ">"); out.push("<" + tag + ">"); list = tag; }
+          out.push("<li>" + m[1] + "</li>"); continue;
+        }
+        if (list) { out.push("</" + list + ">"); list = null; }
+        if ((m = line.match(/^#{1,4}\s+(.*)/))) out.push("<h4>" + m[1] + "</h4>");
+        else if (line.trim()) out.push("<p>" + line + "</p>");
+      }
+      if (list) out.push("</" + list + ">");
+      return out.join("").replace(/\u0000(\d+)\u0000/g, (_, i) => "<pre><code>" + blocks[i] + "</code></pre>");
+    }
+
+    function updateApiBadge() {
+      const badge = document.getElementById("apiSidebarBadge");
+      const pill = document.getElementById("apiStatusPill");
+      if (state.ai) {
+        badge.textContent = "Claude"; badge.classList.add("connected");
+        pill.textContent = "● Connected to Claude"; pill.style.color = "var(--teal)";
+      } else {
+        badge.textContent = "Offline"; badge.classList.remove("connected");
+        pill.textContent = "● Offline (Built-in CS Engine Active)"; pill.style.color = "var(--muted)";
+      }
+    }
+
+    function switchView(viewId, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + viewId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function selectCalDay(el) {
+      document.querySelectorAll(".cal-day").forEach(d => d.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function switchCourseContext(topic) {
+      state.topic = topic;
+      document.getElementById("archTopic").value = topic;
+      document.getElementById("archObj").value = topicBank[topic]?.objective || "";
+      document.getElementById("copilotTopicLabel").textContent = topic;
+      document.getElementById("heroTopicPill").textContent = topicBank[topic]?.short || "CS";
+      document.getElementById("heroPromptPreview").textContent = `Create a 3-tier analogy & exit check for ${topic}.`;
+      renderBlueprintFromData(topic, getLessonData(topic));
+      renderQuiz(false);
+      renderAnalytics();
+      showToast(`Switched active course to ${topic}`);
+    }
+
+    function openModuleInArchitect(topic) {
+      if (topicBank[topic]?.analytics) {
+        document.getElementById("courseSwitch").value = topic;
+      }
+      loadArchitectTopic(topic);
+      switchView("architect", document.querySelectorAll(".nav-item")[2]);
+    }
+
+    function openModuleQuiz(topic) {
+      state.topic = topic;
+      renderQuiz(false);
+      switchView("quiz", document.querySelectorAll(".nav-item")[4]);
+    }
+
+    function handleSearch(val) {
+      const q = val.trim().toLowerCase();
+      if (!q) return;
+      if (q.includes("java")) switchCourseContext("Java Programming (OOP)");
+      else if (q.includes("ai")) switchCourseContext("Foundations of AI");
+    }
+
+    function loadArchitectTopic(topic) {
+      state.topic = topic;
+      document.getElementById("archTopic").value = topic;
+      document.getElementById("archObj").value = topicBank[topic]?.objective || "";
+      document.getElementById("copilotTopicLabel").textContent = topic;
+      renderBlueprintFromData(topic, getLessonData(topic));
+      renderQuiz(false);
+    }
+
+    function renderBlueprintFromData(topic, d) {
+      document.getElementById("bpTitle").textContent = `Lesson Blueprint: ${topic}`;
+      document.getElementById("bpAnalogy").innerHTML = `<strong>💡 Whole-Class Hook Analogy:</strong> ${d.analogy}`;
+
+      const tiers = [
+        { cls: "tier-1", badge: "Tier 1 • Guided Scaffold", data: d.tier1 },
+        { cls: "tier-2", badge: "Tier 2 • Core Mastery", data: d.tier2 },
+        { cls: "tier-3", badge: "Tier 3 • Deep Challenge", data: d.tier3 }
+      ];
+
+      document.getElementById("bpTiers").innerHTML = tiers.map(t => `
+        <div class="tier-card ${t.cls}">
+          <span class="slot-badge" style="margin-bottom:4px;">${t.badge}</span>
+          <h4>${t.data.title}</h4>
+          <p><strong>Goal:</strong> ${t.data.goal}</p>
+          <ul>${t.data.tasks.map(x => `<li>${x}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+
+      document.getElementById("bpMisconceptions").innerHTML = d.misconceptions.map(m => `<li>${m}</li>`).join("");
+      document.getElementById("bpExits").innerHTML = d.exits.map(e => `<li>${e}</li>`).join("");
+    }
+
+    async function generateBlueprint() {
+      const topic = document.getElementById("archTopic").value.trim() || "Foundations of AI";
+      const level = document.getElementById("archLevel").value;
+      const obj = document.getElementById("archObj").value.trim();
+      state.topic = topic;
+
+      if (state.ai) {
+        const btn = document.getElementById("btnGenBlueprint");
+        btn.disabled = true;
+        btn.textContent = "⏳ Generating with Claude...";
+        try {
+          const prompt = `Return ONLY valid JSON (no markdown fences) for a 3-tier university CS lesson blueprint on "${topic}" for "${level}". Learning outcome: "${obj}".
+JSON structure:
+{
+  "analogy": "2-sentence classroom hook analogy",
+  "tier1": { "title": "Foundational: ...", "goal": "...", "tasks": ["task1", "task2", "task3"] },
+  "tier2": { "title": "Core Mastery: ...", "goal": "...", "tasks": ["task1", "task2", "task3"] },
+  "tier3": { "title": "Deep Challenge: ...", "goal": "...", "tasks": ["task1", "task2", "task3"] },
+  "misconceptions": ["m1", "m2", "m3"],
+  "exits": ["q1", "q2"]
+}`;
+          const parsed = deepEsc(parseJSON(await callClaude(prompt, { modelTier: "default" })));
+          renderBlueprintFromData(topic, parsed);
+          showToast("Live 3-tier blueprint generated by Claude!");
+          return;
+        } catch (err) {
+          showToast("Claude error — loaded built-in blueprint: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✨ Generate 3-Tier Blueprint";
+        }
+      }
+
+      renderBlueprintFromData(topic, getLessonData(topic, obj));
+    }
+
+    function copyBlueprint() {
+      const title = document.getElementById("bpTitle").textContent;
+      const analogy = document.getElementById("bpAnalogy").textContent;
+      const tiersText = Array.from(document.querySelectorAll("#bpTiers .tier-card")).map(el => el.innerText).join("\n\n");
+      const text = `CLASSMATE AI FACULTY BLUEPRINT\n${title}\n\n${analogy}\n\n${tiersText}`;
+      navigator.clipboard.writeText(text).then(() => showToast("Blueprint copied to clipboard!"));
+    }
+
+    async function renderQuiz(useAI = false) {
+      let d = getLessonData(state.topic);
+      document.getElementById("quizModuleName").textContent = state.topic;
+
+      if (useAI && state.ai) {
+        const btn = document.getElementById("btnGenQuiz");
+        btn.disabled = true;
+        btn.textContent = "⏳ Generating...";
+        try {
+          const prompt = `Return ONLY a valid JSON array (no markdown) of 3 multiple-choice questions for "${state.topic}" aligned to [Foundational], [Core], and [Challenge].
+Format: [{"q":"1. [Foundational] ...","opts":["A) ...","B) ...","C) ...","D) ..."],"ans":"A) ... explanation"}]`;
+          const parsed = deepEsc(parseJSON(await callClaude(prompt)));
+          if (Array.isArray(parsed) && parsed.length) {
+            d = { ...d, quiz: parsed };
+            showToast("Fresh quiz generated by Claude!");
+          }
+        } catch (err) {
+          showToast("Claude quiz fallback: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🔄 Generate Fresh Quiz";
+        }
+      }
+
+      document.getElementById("quizList").innerHTML = d.quiz.map(q => `
+        <div class="quiz-card">
+          <h4>${q.q}</h4>
+          <ul>${q.opts.map(o => `<li>${o}</li>`).join("")}</ul>
+          <div class="status-tag tag-completed quiz-ans" style="display:${state.showAnswers ? "inline-block" : "none"};">✓ Faculty Key: ${q.ans}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("rubricTableBody").innerHTML = `
+        <tr>
+          <td><strong>Conceptual Understanding</strong></td>
+          <td>Recalls basic ${state.topic} terms with prompts.</td>
+          <td>Explains core idea with minor gaps.</td>
+          <td>Explains mechanisms &amp; rules accurately.</td>
+          <td>Synthesizes ${state.topic} across novel edge cases.</td>
+        </tr>
+        <tr>
+          <td><strong>Implementation &amp; Debugging</strong></td>
+          <td>Traces starter examples with scaffolding.</td>
+          <td>Solves standard tasks with minor hints.</td>
+          <td>Writes clean solutions &amp; verifies outputs.</td>
+          <td>Optimizes efficiency &amp; prevents edge-case bugs.</td>
+        </tr>
+      `;
+    }
+
+    function toggleQuizAnswers() {
+      state.showAnswers = !state.showAnswers;
+      document.querySelectorAll(".quiz-ans").forEach(el => el.style.display = state.showAnswers ? "inline-block" : "none");
+      document.getElementById("quizAnsToggle").textContent = state.showAnswers ? "👁️ Hide Answer Keys" : "👁️ Show Answer Keys";
+    }
+
+    function renderAnalytics() {
+      const course = document.getElementById("courseSwitch").value;
+      const a = topicBank[course].analytics;
+      document.getElementById("analyticsCourseName").textContent = course;
+      document.getElementById("statTotal").textContent = a.total;
+      document.getElementById("statStruggling").textContent = a.struggling;
+      document.getElementById("statExcelling").textContent = a.excelling;
+      document.getElementById("statProgressBar").style.width = a.progress + "%";
+      document.getElementById("statProgressText").textContent = `${a.progress}% of class mastered core concepts`;
+      document.getElementById("gaugeText").textContent = a.progress + "%";
+
+      document.getElementById("topStudentsList").innerHTML = a.top.map(s => `
+        <div class="student-row">
+          <div class="student-info">
+            <div class="avatar" style="width:32px;height:32px;font-size:0.72rem;">${s.name.split(" ").map(x=>x[0]).join("")}</div>
+            <div><h5>${s.name}</h5><p>${s.level}</p></div>
+          </div>
+          <span class="status-tag ${s.tag}">${s.status}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("strugglingList").innerHTML = a.bottom.map(s => `
+        <div class="student-row">
+          <div class="student-info">
+            <div class="avatar" style="width:32px;height:32px;font-size:0.72rem;background:linear-gradient(135deg,#f43f5e,#fb7185);">${s.name.split(" ").map(x=>x[0]).join("")}</div>
+            <div><h5>${s.name}</h5><p>${s.sub}</p></div>
+          </div>
+          <button class="btn" style="padding:4px 12px;font-size:0.75rem;color:var(--blue-bright);" onclick="openStudentModal('${s.name}','${s.sub}','${s.issue.replace(/'/g,"\\'")}')">View</button>
+        </div>
+      `).join("");
+
+      document.getElementById("excellingList").innerHTML = a.excel.map(s => `
+        <div class="student-row">
+          <div class="student-info">
+            <div class="avatar" style="width:32px;height:32px;font-size:0.72rem;background:linear-gradient(135deg,#10b981,#06b6d4);">${s.name.split(" ").map(x=>x[0]).join("")}</div>
+            <div><h5>${s.name}</h5><p>${s.sub}</p></div>
+          </div>
+          <button class="btn" style="padding:4px 12px;font-size:0.75rem;color:var(--blue-bright);" onclick="openStudentModal('${s.name}','${s.sub}','${s.issue.replace(/'/g,"\\'")}')">View</button>
+        </div>
+      `).join("");
+    }
+
+    function openStudentModal(name, sub, advice) {
+      document.getElementById("modalStudentName").textContent = name;
+      document.getElementById("modalStudentMeta").textContent = sub;
+      document.getElementById("modalStudentAdvice").innerHTML = `<strong>AI Diagnostic Summary:</strong><br/>${advice}`;
+      state.student = { name, sub, advice };
+      document.getElementById("modalStudentAI").textContent = "";
+      document.getElementById("studentModal").classList.add("open");
+    }
+
+    function closeStudentModal() { document.getElementById("studentModal").classList.remove("open"); }
+
+    function triggerCopilotPrompt(prompt) {
+      document.getElementById("copilotInput").value = prompt;
+      sendCopilot();
+    }
+
+    function resetCopilot() {
+      document.getElementById("copilotThread").innerHTML = "";
+      document.getElementById("copilotThread").classList.remove("has-msgs");
+      document.getElementById("copilotHero").style.display = "block";
+    }
+
+    async function sendCopilot() {
+      const input = document.getElementById("copilotInput");
+      const text = input.value.trim();
+      if (!text || state.busy) return;
+
+      document.getElementById("copilotHero").style.display = "none";
+      const thread = document.getElementById("copilotThread");
+      thread.classList.add("has-msgs");
+      const userDiv = document.createElement("div");
+      userDiv.className = "chat-msg teacher"; userDiv.textContent = text;
+      thread.appendChild(userDiv); input.value = "";
+
+      const aiDiv = document.createElement("div");
+      aiDiv.className = "chat-msg ai md caret";
+      aiDiv.textContent = "✦ Thinking...";
+      thread.appendChild(aiDiv); thread.scrollTop = thread.scrollHeight;
+
+      const mode = document.getElementById("copilotMode").value;
+      let reply = "";
+      state.busy = true;
+
+      if (state.ai) {
+        try {
+          const rules = mode === "guardrail"
+            ? 'MODE: student anti-cheat Socratic guardrail. Act as the tutor a student sees. Never give the final assignment answer; ask one guiding question and give one hint.'
+            : 'MODE: faculty co-pilot. Give lecture examples, analogies, code traces and viva questions.';
+          const msgs = [...state.history, { role: "user", content: text }];
+          const convo = msgs.map(m => (m.role === "user" ? "Teacher: " : "Assistant: ") + m.content).join("\n\n");
+          const r = await state.ai(SYSTEM() + "\n" + rules + "\n\nConversation so far:\n" + convo + "\n\nReply to the last Teacher message.", {
+            cache: false,
+            onText: ({ text: t }) => { aiDiv.innerHTML = md(t); thread.scrollTop = thread.scrollHeight; }
+          });
+          reply = r.text;
+          state.history = [...msgs, { role: "assistant", content: reply }].slice(-12);
+        } catch (e) {
+          showToast("Claude unavailable — using built-in engine");
+        }
+      }
+
+      if (!reply) {
+        const d = getLessonData(state.topic);
+        const q = text.toLowerCase();
+        if (mode === "guardrail" || q.includes("guardrail") || q.includes("direct assignment")) {
+          reply = `🛡️ **Guardrail Simulation**\n\"I can't hand over the final solution directly! Let's break '${state.topic}' down:\"\n1. Remember: ${d.tier2.goal}\n2. Watch out for: ${d.misconceptions[0]}\n\nWhat is your first step?`;
+        } else if (q.includes("code") || q.includes("trace") || q.includes("java")) {
+          reply = `💻 **Code / Trace for ${state.topic}**\n\n\`\`\`\n${d.code}\n\`\`\`\n\nTip: ask students to predict the output first.`;
+        } else if (q.includes("summarize") || q.includes("mistake")) {
+          reply = `📑 **Key Summary for ${state.topic}**\n- Core goal: ${d.tier2.goal}\n- ${d.misconceptions[0]}\n- ${d.misconceptions[1] || ""}`;
+        } else if (q.includes("quiz") || q.includes("viva")) {
+          reply = `🎯 **Quick viva checks**\n1. ${d.exits[0]}\n2. ${d.exits[1]}`;
+        } else {
+          reply = `💡 **Lecture analogy for ${state.topic}**\n\n${d.analogy}\n\nAsk the class: "${d.exits[0]}"`;
+        }
+      }
+
+      aiDiv.classList.remove("caret");
+      aiDiv.innerHTML = md(reply);
+      const act = document.createElement("div");
+      act.className = "msg-actions";
+      const cp = document.createElement("button");
+      cp.textContent = "Copy";
+      cp.onclick = () => { navigator.clipboard.writeText(reply).then(() => showToast("Reply copied!")).catch(() => showToast("Copy not available")); };
+      act.appendChild(cp); aiDiv.appendChild(act);
+      state.busy = false;
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    async function askStudentPlan() {
+      const out = document.getElementById("modalStudentAI");
+      const s = state.student; if (!s) return;
+      if (!state.ai) { out.textContent = "Claude isn't connected in this view."; return; }
+      out.className = "md caret"; out.textContent = "✦ Thinking...";
+      try {
+        const r = await state.ai(`${SYSTEM()}\nStudent: ${s.name}. Context: ${s.sub}. Existing diagnostic: ${s.advice}\nGive a short intervention plan: 3 bullet steps for this week and 1 check-in question. Max 110 words.`, { cache: false, onText: ({ text }) => { out.innerHTML = md(text); } });
+        out.className = "md"; out.innerHTML = md(r.text);
+      } catch (e) { out.className = ""; out.textContent = "Couldn't reach Claude. Try again."; }
+    }
+
+    async function exportLesson() {
+      const dl = await claude.use("downloads").catch(() => null);
+      const title = document.getElementById("bpTitle").textContent;
+      const tiers = Array.from(document.querySelectorAll("#bpTiers .tier-card")).map(el => el.innerText.trim()).join("\n\n");
+      const quiz = Array.from(document.querySelectorAll("#quizList .quiz-card")).map(el => el.innerText.trim()).join("\n\n");
+      const text = `# ${title}\n\n${document.getElementById("bpAnalogy").textContent}\n\n${tiers}\n\n## Quiz\n\n${quiz}\n`;
+      if (!dl) { navigator.clipboard.writeText(text).then(() => showToast("Download unavailable — lesson copied instead")).catch(() => showToast("Export unavailable here")); return; }
+      try { await dl.save({ filename: "classmate-lesson.md", data: text }); showToast("Lesson exported"); } catch (e) { showToast("Export cancelled"); }
+    }
+
+    function openSettings() { updateApiBadge(); document.getElementById("settingsModal").classList.add("open"); }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+    async function connectClaude() {
+      try {
+        const sample = await claude.use("sample");
+        if (!sample) { showToast("Claude isn't available in this view"); return; }
+        state.ai = sample; updateApiBadge(); showToast("Connected to Claude");
+      } catch (e) { showToast("Couldn't connect to Claude"); }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    updateApiBadge();
+    (async () => { try { const sm = await claude.use("sample"); if (sm) { state.ai = sm; updateApiBadge(); } } catch (e) {} })();
+    renderBlueprintFromData(state.topic, getLessonData(state.topic));
+    renderQuiz(false);
+    renderAnalytics();
+  </script>
+</body>
+</html>
